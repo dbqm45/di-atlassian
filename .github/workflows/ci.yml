@@ -1,0 +1,43 @@
+name: CI
+
+# On every PR and push to main: the PR title (squash merges make it the commit on main), types (also of the UI Kit
+# screens against @forge/react), tests, and manifest.yml through Atlassian's own validator. Deploying to Forge needs
+# an Atlassian login and is done by hand (README).
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event.action == 'edited' && 'title' || 'code' }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    if: github.event.action != 'edited' || github.event.changes.title
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      # The title goes through an environment variable, never into the script text.
+      - name: Conventional Commits PR title
+        if: github.event_name == 'pull_request'
+        run: node scripts/check-commit-message.ts "$TITLE"
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+      - if: github.event.action != 'edited'
+        run: npm ci
+      - if: github.event.action != 'edited'
+        run: npm run typecheck
+      - if: github.event.action != 'edited'
+        run: npm test
+      - if: github.event.action != 'edited'
+        run: npm run lint:manifest

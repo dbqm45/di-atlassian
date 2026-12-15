@@ -1,0 +1,78 @@
+# DI Suite in Jira and Confluence (P9 of dbqm45/pdi docs/plan-przegladanie-decyzji.md; DG7, DP6).
+# One app for both products; `forge install` puts it on a Jira site and on a Confluence site separately.
+modules:
+  jira:issuePanel:
+    - key: di-decisions-panel
+      resource: panel
+      resolver:
+        function: resolver
+      render: native
+      title: Decisions
+      icon: resource:static;icon.svg
+  jira:issueAction:
+    - key: di-record-decision-jira
+      resource: record
+      resolver:
+        function: resolver
+      render: native
+      title: Record decision
+  jira:adminPage:
+    - key: di-settings-jira
+      resource: settings
+      resolver:
+        function: resolver
+      render: native
+      title: DI Decision
+  macro:
+    - key: di-decisions-macro
+      resource: macro
+      resolver:
+        function: resolver
+      render: native
+      title: Decisions (DI Decision)
+      description: Decisions linked to this page, or decisions in force of a project
+      config: true
+  confluence:contextMenu:
+    - key: di-record-decision-confluence
+      resource: record
+      resolver:
+        function: resolver
+      render: native
+      title: Record decision
+  confluence:globalSettings:
+    - key: di-settings-confluence
+      resource: settings
+      resolver:
+        function: resolver
+      render: native
+      title: DI Decision
+  function:
+    - key: resolver
+      handler: index.handler
+resources:
+  - key: panel
+    path: src/frontend/panel.jsx
+  - key: record
+    path: src/frontend/record.jsx
+  - key: macro
+    path: src/frontend/macro.jsx
+  - key: settings
+    path: src/frontend/settings.jsx
+  - key: static
+    path: static
+app:
+  runtime:
+    name: nodejs22.x
+  # Replaced by `forge register` (README: "Pierwsze uruchomienie").
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+permissions:
+  scopes:
+    - storage:app
+    - read:jira-work
+    - read:confluence-content.summary
+  external:
+    fetch:
+      backend:
+        # The DI Decision address (PDI_MCP_PUBLIC_URL without /mcp). Change it before `forge deploy`; the app can
+        # reach no other host, so the token never leaves for anywhere else.
+        - address: pdi.example.com
