@@ -1,0 +1,30 @@
+{
+  "name": "di-atlassian",
+  "version": "0.1.0",
+  "description": "DI Suite app for Jira and Confluence (Atlassian Forge): decisions from DI Decision where the work is",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.js\"",
+    "typecheck": "tsc -p jsconfig.json",
+    "lint:manifest": "node scripts/check-manifest.js",
+    "lint:commit": "node scripts/check-commit-message.ts"
+  },
+  "dependencies": {
+    "@forge/api": "^8.6.0",
+    "@forge/bridge": "^7.5.0",
+    "@forge/kvs": "^2.1.4",
+    "@forge/react": "^12.6.1",
+    "@forge/resolver": "^2.0.2",
+    "react": "^19.3.1"
+  },
+  "devDependencies": {
+    "@forge/manifest": "^13.10.0",
+    "@types/node": "^22.20.0",
+    "typescript": "~5.9.0"
+  }
+}
